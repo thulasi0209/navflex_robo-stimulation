@@ -86,17 +86,24 @@ navFlux/
 
 ## ▶️ Run Locally
 
-### 🔹 Backend Setup
+### 🔹 Backend Setup (FastAPI with Uvicorn)
 
 ```bash
 cd backend
 pip install -r requirements.txt
-uvicorn app.main:app --reload
-````
+python -m pip install websockets wsproto  # For WebSocket support
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+**Backend will run on:** `http://localhost:8000`
+- API Docs: `http://localhost:8000/docs` (Swagger UI)
+- WebSocket endpoint: `ws://localhost:8000/ws/stream`
 
 ---
 
-### 🔹 Frontend Setup
+### 🔹 Frontend Setup (React + Vite)
+
+**In a separate terminal:**
 
 ```bash
 cd frontend
@@ -104,15 +111,74 @@ npm install
 npm run dev
 ```
 
+**Frontend will run on:** `http://localhost:5173`
+- Development server with hot reload enabled
+
+---
+
+### 🔹 Running Both Services Together
+
+1. **Terminal 1 - Start Backend:**
+   ```bash
+   cd backend && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```
+
+2. **Terminal 2 - Start Frontend:**
+   ```bash
+   cd frontend && npm run dev
+   ```
+
+3. **Open browser:** `http://localhost:5173`
+
 ---
 
 ## 🔐 Environment Variables (Optional)
 
-For frontend:
+For frontend (`.env` file or via build config):
 
 ```
-VITE_API_URL=https://navflux.onrender.com
+VITE_API_URL=http://localhost:8000  # Local development
+VITE_API_URL=https://navflux.onrender.com  # Production
 ```
+
+---
+
+## 📡 Backend API Documentation
+
+### Key Endpoints
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| GET | `/` | Health check |
+| GET | `/robots` | Get all robots |
+| GET | `/map` | Get node map |
+| GET | `/heatmap` | Get congestion heatmap |
+| GET | `/simulate/metrics` | Get simulation metrics |
+| POST | `/api/config` | Configure simulation (fleet size, density) |
+| POST | `/simulate/start` | Start simulation |
+| POST | `/simulate/step` | Step simulation |
+| POST | `/simulate/reset` | Reset simulation |
+| WS | `/ws/stream` | WebSocket for real-time updates |
+
+### WebSocket Example
+
+```javascript
+const ws = new WebSocket('ws://localhost:8000/ws/stream');
+ws.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+  console.log('Simulation Update:', data);
+};
+```
+
+---
+
+## 🎨 Frontend Components
+
+- **SimulationCanvas**: 3D visualization of robots and lanes
+- **ControlPanel**: Simulation controls (start, pause, step)
+- **Metrics**: Real-time performance metrics
+- **Heatmap**: Lane congestion visualization
+- **ConfigScreen**: Initial setup (fleet size, density)
 
 ---
 
